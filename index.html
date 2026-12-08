@@ -29,9 +29,9 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 .prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 14px}
 .prog i{display:block;height:100%;background:var(--pri);width:0}
 .q{font-size:1.06rem;font-weight:600;margin:6px 0 14px}
-body:has(#exam:not(.hide)) header,body:has(#result:not(.hide)) header{display:none}
+body:has(#exam:not(.hide)) header,body:has(#result:not(.hide)) header,body:has(#cards:not(.hide)) header{display:none}
+#cards .sign svg{width:200px;height:200px}
 .choices{display:grid;gap:9px}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.gallery figure{margin:0;padding:8px;border:1px solid #dde3ea;border-radius:10px;text-align:center;font-size:14px}.gsvg svg{width:96px;height:96px}.gallery .note{font-size:12px}
 .sign{display:flex;justify-content:center;margin:4px 0 12px}.sign svg{width:150px;height:150px}
 .rv .sign{justify-content:flex-start;margin:6px 0}.rv .sign svg{width:80px;height:80px}
 .choice{text-align:left;width:100%}
@@ -104,16 +104,9 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   </div>
 
   <div class="card">
-    <h2>Road signs</h2>
-    <div class="modes">
-      <button class="mode" data-mode="signs"><b>Road signs practice</b><span>All <span id="signCount"></span> sign, signal and road-marking pictures in random order. Answer, then see the meaning and WHY.</span></button>
-    </div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">📖 Sign gallery — study every sign with its meaning</summary><div id="gallery" class="gallery"></div></details>
-  </div>
-
-  <div class="card">
     <h2>Fix your weak spots</h2>
     <div class="modes">
+      <button class="mode" id="cardsBtn" type="button"><b>Road sign flashcards</b><span>One sign per screen with what it means. <span id="signCount"></span> signs.</span></button>
       <button class="mode" data-mode="drill"><b>Drill my mistakes</b><span id="drillText">Questions you got wrong in any attempt, until you get each one right.</span></button>
     </div>
     <h3>Your attempts</h3>
@@ -161,6 +154,17 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
 </section>
 
 <section id="result" class="hide"></section>
+<section id="cards" class="card hide">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Road sign flashcards</b><span class="note" id="cardPos"></span></div>
+  <div class="sign" id="cardSign" style="margin-top:14px"></div>
+  <p class="q" id="cardMeaning" style="text-align:center"></p>
+  <p class="note" id="cardWhy" style="text-align:center"></p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+    <button class="btn" id="cardPrev" type="button">← Prev</button>
+    <button class="btn" id="cardHome" type="button">Home</button>
+    <button class="btn primary" id="cardNext" type="button">Next →</button>
+  </div>
+</section>
 
 </main>
 <script src="bank.js"></script>
@@ -169,7 +173,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
 <script>
 const KEY="lto2026.session", HKEY="lto2026.history", WKEY="lto2026.wrong";
 const PASS_RATE=0.8, MOCK_TOTAL=60, MOCK_PASS=48, MINUTES=60;
-const MODE_NAME={take1:"Take 1 — Learn, in order",take2:"Take 2 — Random arrangement",mockAB:"Mock exam — Code A + B",mockA:"Mock exam — Code A",mockB:"Mock exam — Code B",drill:"Drill my mistakes",signs:"Road signs practice"};
+const MODE_NAME={take1:"Take 1 — Learn, in order",take2:"Take 2 — Random arrangement",mockAB:"Mock exam — Code A + B",mockA:"Mock exam — Code A",mockB:"Mock exam — Code B",drill:"Drill my mistakes"};
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -186,15 +190,13 @@ function opts(i,random){const q=BANK[i];const all=[q[3],...q[4]];return shuffle(
 
 function start(mode){
   let ids=[], learn=false, timed=false, random=true;
-  if(mode==="take1"){ids=pool();learn=true;random=false}
+  if(mode==="take1"){const p=pool(),pic=p.filter(i=>BANK[i][6]),rest=p.filter(i=>!BANK[i][6]);let k=-1,seen=false;rest.forEach((i,n)=>{if(BANK[i][1]==="Signals & Signs")seen=true;else if(seen&&k<0)k=n});ids=k<0?rest.concat(pic):rest.slice(0,k).concat(pic,rest.slice(k));learn=true;random=false}
   else if(mode==="take2"){ids=shuffle(pool())}
   else if(mode.startsWith("mock")){
     const n={mockAB:{P:12,G:38,A:5,B:5},mockA:{P:12,G:38,A:10,B:0},mockB:{P:12,G:38,A:0,B:10}}[mode];
     const grp=i=>BANK[i][6]?"P":BANK[i][0];
     for(const c of ["P","G","A","B"]) if(n[c]) ids=ids.concat(shuffle(BANK.map((_,i)=>i).filter(i=>grp(i)===c)).slice(0,n[c]));
     ids=shuffle(ids); timed=$("timer").checked;
-  } else if(mode==="signs"){
-    ids=shuffle(BANK.map((_,i)=>i).filter(i=>BANK[i][6])); learn=true;
   } else if(mode==="drill"){
     ids=shuffle(load(WKEY,[]).filter(i=>i<BANK.length)); learn=true;
     if(!ids.length){alert("No mistakes saved yet. Do Take 1, Take 2 or a mock exam first.");return}
@@ -291,8 +293,14 @@ document.querySelectorAll("#home .mode").forEach(b=>b.onclick=()=>{
   if(load(KEY,null)&&!confirm("Starting this will replace your unfinished session. Continue?"))return;start(b.dataset.mode)});
 $("resumeBtn").onclick=()=>{S=load(KEY,null);if(S)show()};
 $("resetBtn").onclick=()=>{if(!confirm("Erase all your attempts, saved mistakes and any unfinished session?"))return;["lto2026.session","lto2026.history","lto2026.wrong"].forEach(k=>localStorage.removeItem(k));home()};
-(()=>{const items=BANK.filter(q=>q[6]);$("signCount").textContent=items.length;
-  $("gallery").innerHTML=items.map(q=>`<figure><div class="gsvg">${SIGNS[q[6]]}</div><figcaption><b>${q[3]}</b><br><span class="note">${q[5]}</span></figcaption></figure>`).join("")})();
+const CARDS=BANK.map((q,i)=>i).filter(i=>BANK[i][6]);let ci=0;
+$("signCount").textContent=CARDS.length;
+function card(){const q=BANK[CARDS[ci]];$("cardPos").textContent=`${ci+1} of ${CARDS.length}`;$("cardSign").innerHTML=SIGNS[q[6]];$("cardMeaning").textContent=q[3];$("cardWhy").textContent=q[5];$("cardPrev").disabled=ci===0;$("cardNext").textContent=ci===CARDS.length-1?"Done ✓":"Next →"}
+$("cardsBtn").onclick=()=>{ci=0;$("home").classList.add("hide");$("cards").classList.remove("hide");card();scrollTo(0,0)};
+$("cardPrev").onclick=()=>{if(ci>0){ci--;card()}};
+$("cardNext").onclick=()=>{if(ci<CARDS.length-1){ci++;card()}else{$("cards").classList.add("hide");home()}};
+$("cardHome").onclick=()=>{$("cards").classList.add("hide");home()};
+(()=>{let x0=null;$("cards").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});$("cards").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)$("cardNext").click();else if(dx>50)$("cardPrev").click()})})();
 $("discardBtn").onclick=()=>{localStorage.removeItem(KEY);home()};
 home();
 </script>
