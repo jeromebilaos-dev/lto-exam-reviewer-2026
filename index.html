@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 .q{font-size:1.06rem;font-weight:600;margin:6px 0 14px}
 body:has(#exam:not(.hide)) header,body:has(#result:not(.hide)) header,body:has(#cards:not(.hide)) header{display:none}
 #cards .sign svg{width:200px;height:200px}
+.cheatBody{font-size:16px;line-height:1.5;color:inherit}.cheatBody .ci{padding:9px 0;border-bottom:1px solid #e3e8ee}.cheatBody .ci:last-child{border-bottom:0}
 .choices{display:grid;gap:9px}
 .sign{display:flex;justify-content:center;margin:4px 0 12px}.sign svg{width:150px;height:150px}
 .rv .sign{justify-content:flex-start;margin:6px 0}.rv .sign svg{width:80px;height:80px}
@@ -106,6 +107,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   <div class="card">
     <h2>Fix your weak spots</h2>
     <div class="modes">
+      <button class="mode" id="cheatBtn" type="button"><b>Cheat sheet</b><span>Numbers and rules to memorize, one topic per screen. <span id="cheatCount"></span> topics.</span></button>
       <button class="mode" id="cardsBtn" type="button"><b>Road sign flashcards</b><span>One sign per screen with what it means. <span id="signCount"></span> signs.</span></button>
       <button class="mode" data-mode="drill"><b>Drill my mistakes</b><span id="drillText">Questions you got wrong in any attempt, until you get each one right.</span></button>
     </div>
@@ -114,7 +116,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
     <p style="margin:10px 0 0"><button class="btn" id="resetBtn" type="button">Reset my progress</button></p>
   </div>
 
-  <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">📌 Cheat sheet — numbers & rules to memorize</summary>
+  <details id="cheatSrc" class="hide"><summary>Cheat sheet</summary>
   <div style="line-height:1.55;font-size:15px;margin-top:8px">
   <p><b>Study plan to 48/60:</b> 1) Take 1 once, read every "Why". 2) Drill my mistakes until empty. 3) Take 2 (random). 4) Mock exams until you score 52+ three times in a row, then book the exam.</p>
   <p><b>Speed (RA 4136):</b> open country 80 (trucks/buses 50) · through streets/boulevards 40 (30) · city/municipal light traffic 30 · crowded, blind corners, school zones, barangay roads 20 · expressway min 60 / max 100 (trucks/buses 80) · national road flat 80, rolling 60, mountainous 50.</p>
@@ -123,7 +125,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   <p><b>Ages & validity:</b> student permit 16 (valid 1 yr) · non-pro 17 · pro 18 · hold SP 1 month before non-pro · license 5 yrs, 10 yrs if no violations (RA 10930) · medical cert valid 60 days · TOP valid 72 hours.</p>
   <p><b>Pro license after non-pro:</b> Code A/A1 = 6 months · Code B/B1/B2 = 1 year.</p>
   <p><b>DL codes:</b> A motorcycle · A1 tricycle · B car · B1 van/jeepney · B2 light commercial · C heavy truck · D bus · BE/CE articulated. <b>Code B cannot drive a motorcycle.</b></p>
-  <p><b>Condition codes:</b> 1 glasses · 2 special limb equipment · 3 customized vehicle · 4 daylight only · 5 hearing aid.</p>
+  <p><b>Condition codes:</b> A (1 on older licenses) = must wear glasses or contact lenses · D (4 on older licenses) = daylight driving only · Others cover special equipment for the limbs or hearing; follow whatever is printed on your license.</p>
   <p><b>Demerits (RA 10930):</b> 1-2 pts = 3 months · 3-4 = 6 months · 5+ = 1 year · 40+ = revoked 2 years · student permit 5 pts = revoked.</p>
   <p><b>Seat belt:</b> 3rd offense = fine + 1-week license suspension. <b>Kids (RA 11229):</b> 12 and below under 150 cm = back seat + child seat; never leave alone in car. <b>Motorcycle kids (RA 10666):</b> must reach foot pegs, hug rider's waist, wear helmet.</p>
   <p><b>Lines:</b> double solid yellow = no overtaking, no crossing · single solid yellow = may cross to turn, no overtaking · broken yellow = may overtake with care · obey the line on YOUR side · solid white = stay in lane · broken white = may change lane · yellow box = don't stop inside.</p>
@@ -155,10 +157,10 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
 
 <section id="result" class="hide"></section>
 <section id="cards" class="card hide">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b>Road sign flashcards</b><span class="note" id="cardPos"></span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="cardTitle">Road sign flashcards</b><span class="note" id="cardPos"></span></div>
   <div class="sign" id="cardSign" style="margin-top:14px"></div>
   <p class="q" id="cardMeaning" style="text-align:center"></p>
-  <p class="note" id="cardWhy" style="text-align:center"></p>
+  <div class="note" id="cardWhy" style="text-align:center"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
     <button class="btn" id="cardPrev" type="button">← Prev</button>
     <button class="btn" id="cardHome" type="button">Home</button>
@@ -293,12 +295,18 @@ document.querySelectorAll("#home .mode").forEach(b=>b.onclick=()=>{
   if(load(KEY,null)&&!confirm("Starting this will replace your unfinished session. Continue?"))return;start(b.dataset.mode)});
 $("resumeBtn").onclick=()=>{S=load(KEY,null);if(S)show()};
 $("resetBtn").onclick=()=>{if(!confirm("Erase all your attempts, saved mistakes and any unfinished session?"))return;["lto2026.session","lto2026.history","lto2026.wrong"].forEach(k=>localStorage.removeItem(k));home()};
-const CARDS=BANK.map((q,i)=>i).filter(i=>BANK[i][6]);let ci=0;
-$("signCount").textContent=CARDS.length;
-function card(){const q=BANK[CARDS[ci]];$("cardPos").textContent=`${ci+1} of ${CARDS.length}`;$("cardSign").innerHTML=SIGNS[q[6]];$("cardMeaning").textContent=q[3];$("cardWhy").textContent=q[5];$("cardPrev").disabled=ci===0;$("cardNext").textContent=ci===CARDS.length-1?"Done ✓":"Next →"}
-$("cardsBtn").onclick=()=>{ci=0;$("home").classList.add("hide");$("cards").classList.remove("hide");card();scrollTo(0,0)};
+const SIGNDECK=BANK.filter(q=>q[6]).map(q=>({svg:SIGNS[q[6]],title:q[3],body:q[5]}));
+const CHEATDECK=[...document.querySelectorAll("#cheatSrc p")].map(p=>{const h=p.querySelector("b");const title=h.textContent.replace(/:s*$/,"");h.remove();return{title,body:p.innerHTML.trim()}});
+let DECK=SIGNDECK,ci=0;
+$("signCount").textContent=SIGNDECK.length;$("cheatCount").textContent=CHEATDECK.length;
+function card(){const c=DECK[ci],cheat=DECK===CHEATDECK;$("cardPos").textContent=`${ci+1} of ${DECK.length}`;$("cardSign").innerHTML=c.svg||"";$("cardSign").classList.toggle("hide",!c.svg);$("cardMeaning").textContent=c.title;
+  $("cardWhy").innerHTML=cheat?c.body.split(" · ").map(x=>`<div class="ci">${x}</div>`).join(""):c.body.replace(/</g,"&lt;");$("cardWhy").className=cheat?"cheatBody":"note";$("cardWhy").style.textAlign=cheat?"left":"center";
+  $("cardPrev").disabled=ci===0;$("cardNext").textContent=ci===DECK.length-1?"Done ✓":"Next →"}
+function openDeck(d,t){DECK=d;ci=0;$("cardTitle").textContent=t;$("home").classList.add("hide");$("cards").classList.remove("hide");card();scrollTo(0,0)}
+$("cardsBtn").onclick=()=>openDeck(SIGNDECK,"Road sign flashcards");
+$("cheatBtn").onclick=()=>openDeck(CHEATDECK,"Cheat sheet");
 $("cardPrev").onclick=()=>{if(ci>0){ci--;card()}};
-$("cardNext").onclick=()=>{if(ci<CARDS.length-1){ci++;card()}else{$("cards").classList.add("hide");home()}};
+$("cardNext").onclick=()=>{if(ci<DECK.length-1){ci++;card()}else{$("cards").classList.add("hide");home()}};
 $("cardHome").onclick=()=>{$("cards").classList.add("hide");home()};
 (()=>{let x0=null;$("cards").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});$("cards").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)$("cardNext").click();else if(dx>50)$("cardPrev").click()})})();
 $("discardBtn").onclick=()=>{localStorage.removeItem(KEY);home()};
