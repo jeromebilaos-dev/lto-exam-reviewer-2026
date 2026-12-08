@@ -30,6 +30,8 @@ button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--lin
 .prog i{display:block;height:100%;background:var(--pri);width:0}
 .q{font-size:1.06rem;font-weight:600;margin:6px 0 14px}
 .choices{display:grid;gap:9px}
+.sign{display:flex;justify-content:center;margin:4px 0 12px}.sign svg{width:150px;height:150px}
+.rv .sign{justify-content:flex-start;margin:6px 0}.rv .sign svg{width:80px;height:80px}
 .choice{text-align:left;width:100%}
 .choice.sel{border-color:var(--pri);background:#e8f0fb;font-weight:600}
 .choice.right{border-color:var(--ok);background:var(--okb)}
@@ -92,9 +94,9 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   <div class="card">
     <h2>Mock exam — exactly like the real one</h2>
     <div class="modes">
-      <button class="mode" data-mode="mockAB"><b>Code A + B</b><span>60 items: 50 general + 5 motorcycle + 5 car</span></button>
-      <button class="mode" data-mode="mockA"><b>Code A only</b><span>60 items: 50 general + 10 motorcycle</span></button>
-      <button class="mode" data-mode="mockB"><b>Code B only</b><span>60 items: 50 general + 10 car</span></button>
+      <button class="mode" data-mode="mockAB"><b>Code A + B</b><span>60 items: 12 sign pictures + 38 general + 5 motorcycle + 5 car</span></button>
+      <button class="mode" data-mode="mockA"><b>Code A only</b><span>60 items: 12 sign pictures + 38 general + 10 motorcycle</span></button>
+      <button class="mode" data-mode="mockB"><b>Code B only</b><span>60 items: 12 sign pictures + 38 general + 10 car</span></button>
     </div>
     <p style="margin:12px 0 0"><label><input type="checkbox" id="timer" checked> 60-minute timer</label></p>
   </div>
@@ -116,6 +118,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   <div class="prog"><i id="progbar"></i></div>
   <div class="bar"><span id="counter"></span><span id="live"></span></div>
   <div><span class="tag" id="topic"></span></div>
+  <div class="sign" id="qsign"></div>
   <p class="q" id="qtext"></p>
   <div class="choices" id="choices"></div>
   <div id="whybox"></div>
@@ -132,6 +135,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
 
 </main>
 <script src="bank.js"></script>
+<script src="signs.js"></script>
 <script>
 const KEY="lto2026.session", HKEY="lto2026.history", WKEY="lto2026.wrong";
 const PASS_RATE=0.8, MOCK_TOTAL=60, MOCK_PASS=48, MINUTES=60;
@@ -153,8 +157,9 @@ function start(mode){
   if(mode==="take1"){ids=pool();learn=true;random=false}
   else if(mode==="take2"){ids=shuffle(pool())}
   else if(mode.startsWith("mock")){
-    const n={mockAB:{G:50,A:5,B:5},mockA:{G:50,A:10,B:0},mockB:{G:50,A:0,B:10}}[mode];
-    for(const c of ["G","A","B"]) if(n[c]) ids=ids.concat(shuffle(BANK.map((_,i)=>i).filter(i=>BANK[i][0]===c)).slice(0,n[c]));
+    const n={mockAB:{P:12,G:38,A:5,B:5},mockA:{P:12,G:38,A:10,B:0},mockB:{P:12,G:38,A:0,B:10}}[mode];
+    const grp=i=>BANK[i][6]?"P":BANK[i][0];
+    for(const c of ["P","G","A","B"]) if(n[c]) ids=ids.concat(shuffle(BANK.map((_,i)=>i).filter(i=>grp(i)===c)).slice(0,n[c]));
     ids=shuffle(ids); timed=$("timer").checked;
   } else if(mode==="drill"){
     ids=shuffle(load(WKEY,[]).filter(i=>i<BANK.length)); learn=true;
@@ -179,6 +184,7 @@ function render(){
   if(S.learn){const right=S.ans.filter((x,j)=>x>=0&&x===correctIdx(j)).length;$("live").textContent=`Correct so far: ${right}/${done}`} else $("live").textContent="";
   $("topic").textContent=(q[0]==="A"?"Code A · ":q[0]==="B"?"Code B · ":"")+q[1];
   $("qtext").textContent=q[2];
+  $("qsign").innerHTML=q[6]?SIGNS[q[6]]:"";
   $("progbar").style.width=(done/S.ids.length*100)+"%";
   const box=$("choices");box.innerHTML="";
   const locked=S.learn&&a>=0;
@@ -220,7 +226,7 @@ function finish(timeUp){
   const last=S;localStorage.removeItem(KEY);S=null;
   const rows=Object.keys(byT).sort((x,y)=>byT[x][0]/byT[x][1]-byT[y][0]/byT[y][1]).map(t=>{const p=Math.round(byT[t][0]/byT[t][1]*100);return`<tr><td>${esc(t)}</td><td class="n">${byT[t][0]}/${byT[t][1]}</td><td class="n ${p>=80?"pass":"fail"}">${p}%</td></tr>`}).join("");
   const review=last.ids.map((i,k)=>{const q=BANK[i],a=last.ans[k],ok=a===last.opts[k].indexOf(q[3]);
-    return`<div class="rv ${ok?"ok isok":"bad"}"><span class="tag">${esc(q[1])}</span><b>${k+1}. ${esc(q[2])}</b>
+    return`<div class="rv ${ok?"ok isok":"bad"}"><span class="tag">${esc(q[1])}</span><b>${k+1}. ${esc(q[2])}</b>${q[6]?`<div class="sign">${SIGNS[q[6]]}</div>`:""}
     <div class="a">Your answer: ${a>=0?esc(last.opts[k][a]):"<i>no answer</i>"} ${ok?"✔":"✘"}</div>
     ${ok?"":`<div class="a"><b>Correct: ${esc(q[3])}</b></div>`}<div class="e">Why: ${esc(q[5])}</div></div>`}).join("");
   const nextTip=last.mode==="take1"?`<button class="btn" data-go="take2">Now do Take 2 — Random</button>`:last.mode==="take2"?`<button class="btn" data-go="mockAB">Now try a Mock exam</button>`:`<button class="btn" data-go="${last.mode}">Retake (new questions)</button>`;
