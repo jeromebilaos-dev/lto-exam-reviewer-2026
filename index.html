@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b4ea2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LTO Reviewer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>LTO Non-Pro Exam Reviewer 2026 — Code A &amp; B</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mut:#5b6675;--line:#dde3ea;--pri:#0b4ea2;--ok:#127a3a;--okb:#e5f5ec;--bad:#b3261e;--badb:#fdeceb;--warn:#8a5a00;--warnb:#fff6e0}
@@ -311,6 +318,7 @@ $("cardHome").onclick=()=>{$("cards").classList.add("hide");home()};
 (()=>{let x0=null;$("cards").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});$("cards").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)$("cardNext").click();else if(dx>50)$("cardPrev").click()})})();
 $("discardBtn").onclick=()=>{localStorage.removeItem(KEY);home()};
 home();
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
