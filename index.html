@@ -24,6 +24,14 @@ main{max-width:820px;margin:0 auto;padding:14px}
 h2{margin:0 0 10px;font-size:1.05rem}
 h3{margin:16px 0 8px;font-size:.95rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;padding:12px 14px;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:96px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tile i{font-style:normal;font-size:1.5rem;line-height:1}.tile b{font-size:1.05rem;margin-top:6px;color:var(--pri)}.tile span{font-size:.82rem;color:var(--mut)}
+.tile.hero{background:var(--pri);border-color:var(--pri)}.tile.hero b,.tile.hero span{color:#fff}
+.tile:active{transform:scale(.98)}
+.last{text-align:center;color:var(--mut);font-size:.9rem;margin:12px 0}
+.settings summary{cursor:pointer;font-weight:700}
+.seg{display:flex;gap:6px}.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 4px;cursor:pointer}.seg input{display:none}.seg label:has(input:checked){background:var(--pri);color:#fff;border-color:var(--pri)}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .mode{text-align:left}
 .mode b{display:block;color:var(--pri)}
@@ -77,8 +85,8 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
 </head>
 <body>
 <header>
-  <h1>LTO Non-Pro Exam Reviewer 2026 — Code A &amp; B</h1>
-  <p>Philippines · English · Multiple choice · Real exam: 60 items, 48 correct to pass (80%)</p>
+  <h1>LTO Exam Reviewer 2026</h1>
+  <p>Pass mark: 48 of 60</p>
 </header>
 <main>
 
@@ -89,39 +97,31 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
     <div class="nav"><button class="btn" id="resumeBtn">Resume</button><button class="btn ghost" id="discardBtn">Discard</button></div>
   </div>
 
-  <div class="card">
-    <h2>Step 1 → Step 2 → Mock exam</h2>
-    <div class="modes">
-      <button class="mode" data-mode="take1"><b>Take 1 — Learn, in order</b><span>All <span class="n"></span> questions, topic by topic. After each answer you see whether you were right and WHY.</span></button>
-      <button class="mode" data-mode="take2"><b>Take 2 — Random arrangement</b><span>Same <span class="n"></span> questions, random order, choices reshuffled. No hints until the end, then a full review with the reasons.</span></button>
-    </div>
-    <p style="margin:12px 0 0">
-      <label><input type="checkbox" id="incA" checked> Include Code A (motorcycle) questions</label>
-      <label><input type="checkbox" id="incB" checked> Include Code B (car) questions</label>
-    </p>
+  <div class="tiles">
+    <button class="tile" data-mode="take1" type="button"><i>📘</i><b>Take 1</b><span>Learn in order</span></button>
+    <button class="tile" data-mode="take2" type="button"><i>🔀</i><b>Take 2</b><span>Random order</span></button>
+    <button class="tile hero" id="mockBtn" type="button"><i>📝</i><b>Mock exam</b><span>60 items · 60 min</span></button>
+    <button class="tile" data-mode="drill" type="button"><i>🎯</i><b>My mistakes</b><span id="drillText">None yet</span></button>
+    <button class="tile" id="cheatBtn" type="button"><i>📌</i><b>Cheat sheet</b><span><span id="cheatCount"></span> topics</span></button>
+    <button class="tile" id="cardsBtn" type="button"><i>🚦</i><b>Road signs</b><span><span id="signCount"></span> flashcards</span></button>
   </div>
+  <p class="last" id="lastScore"></p>
 
-  <div class="card">
-    <h2>Mock exam — exactly like the real one</h2>
-    <div class="modes">
-      <button class="mode" data-mode="mockAB"><b>Code A + B</b><span>60 items: 12 sign pictures + 38 general + 5 motorcycle + 5 car</span></button>
-      <button class="mode" data-mode="mockA"><b>Code A only</b><span>60 items: 12 sign pictures + 38 general + 10 motorcycle</span></button>
-      <button class="mode" data-mode="mockB"><b>Code B only</b><span>60 items: 12 sign pictures + 38 general + 10 car</span></button>
+  <details class="card settings">
+    <summary>⚙️ Settings &amp; progress</summary>
+    <h3>My license</h3>
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="lic" value="AB" checked> A + B</label>
+      <label><input type="radio" name="lic" value="A"> A only</label>
+      <label><input type="radio" name="lic" value="B"> B only</label>
     </div>
-    <p style="margin:12px 0 0"><label><input type="checkbox" id="timer" checked> 60-minute timer</label></p>
-  </div>
-
-  <div class="card">
-    <h2>Fix your weak spots</h2>
-    <div class="modes">
-      <button class="mode" id="cheatBtn" type="button"><b>Cheat sheet</b><span>Numbers and rules to memorize, one topic per screen. <span id="cheatCount"></span> topics.</span></button>
-      <button class="mode" id="cardsBtn" type="button"><b>Road sign flashcards</b><span>One sign per screen with what it means. <span id="signCount"></span> signs.</span></button>
-      <button class="mode" data-mode="drill"><b>Drill my mistakes</b><span id="drillText">Questions you got wrong in any attempt, until you get each one right.</span></button>
-    </div>
+    <input type="checkbox" id="incA" checked hidden><input type="checkbox" id="incB" checked hidden>
+    <p style="margin:10px 0 0"><label><input type="checkbox" id="timer" checked> 60-minute timer on mock exams</label></p>
     <h3>Your attempts</h3>
     <div id="history" class="note">No attempts yet.</div>
     <p style="margin:10px 0 0"><button class="btn" id="resetBtn" type="button">Reset my progress</button></p>
-  </div>
+    <p class="note" id="srcNote">Bank of <b class="n"></b> questions built from the official LTO Filipino Driver's Manual (Vol. 1, 2nd Edition) and Philippine law: RA 4136, RA 8750, RA 10054, RA 10586, RA 10666, RA 10913, RA 10916, RA 10930, RA 11229, RA 11235, RA 8749, PD 96, LOI 229, DO 2017-011, the current LTO DL codes and DPWH road-sign standards. The LTO does not publish its live question bank, so these cover the same topics rather than copying the exam. Progress is saved on this device.</p>
+  </details>
 
   <details id="cheatSrc" class="hide"><summary>Cheat sheet</summary>
   <div style="line-height:1.55;font-size:15px;margin-top:8px">
@@ -141,7 +141,7 @@ label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:c
   <p><b>Other:</b> signal at least 30 m before turning · EWD at least 4 m front and rear · 3-second following distance · low beam when following/meeting cars at night · BLOWBAGETS = Battery, Lights, Oil, Water, Brakes, Air, Gas, Engine, Tires, Self.</p>
   <p><b>Exam tips:</b> read all 4 choices · pick the SAFEST, most legal answer · "always/never" choices are usually wrong unless it's safety · skip hard ones and come back.</p>
   </div></details>
-  <p class="note">Bank of <b class="n"></b> questions built from the official LTO Filipino Driver's Manual (Vol. 1, 2nd Edition) and Philippine law: RA 4136, RA 8750, RA 10054, RA 10586, RA 10666, RA 10913, RA 10916, RA 10930, RA 11229, RA 11235, RA 8749, PD 96, LOI 229, DO 2017-011, the current LTO DL codes and DPWH road-sign standards. The LTO does not publish its live question bank, so these cover the same topics rather than copying the exam. Progress is saved on this device.</p>
+
 </section>
 
 <section id="exam" class="card hide">
@@ -293,12 +293,17 @@ function home(){
   const s=load(KEY,null);
   if(s&&s.ids&&s.ans){$("resumeCard").classList.remove("hide");$("resumeText").textContent=`${MODE_NAME[s.mode]} — question ${s.cur+1} of ${s.ids.length}, ${s.ans.filter(a=>a>=0).length} answered.`}
   else $("resumeCard").classList.add("hide");
-  const w=load(WKEY,[]);$("drillText").textContent=w.length?`${w.length} question(s) you got wrong. Get each one right to clear it.`:"Questions you got wrong in any attempt, until you get each one right.";
-  const h=load(HKEY,[]);
+  const w=load(WKEY,[]);$("drillText").textContent=w.length?`${w.length} to fix`:"None yet";
+  const h=load(HKEY,[]);const lm=h.find(x=>/^mock/.test(x.mode));$("lastScore").textContent=lm?`Last mock: ${lm.score}/${lm.total} ${lm.passed?"✓ pass":"— keep going"}`:"";
   $("history").innerHTML=h.length?`<table><tr><th>When</th><th>Mode</th><th class="n">Score</th></tr>${h.slice(0,10).map(x=>`<tr><td>${new Date(x.at).toLocaleString()}</td><td>${MODE_NAME[x.mode]}</td><td class="n ${x.passed?"pass":"fail"}">${x.score}/${x.total} (${x.pct}%)</td></tr>`).join("")}</table>`:"No attempts yet.";
   document.querySelectorAll(".n").forEach(e=>{if(!e.closest("table"))e.textContent=BANK.length});
 }
-document.querySelectorAll("#home .mode").forEach(b=>b.onclick=()=>{
+function lic(){return (document.querySelector("input[name=lic]:checked")||{}).value||"AB"}
+function syncLic(){const v=lic();$("incA").checked=v!=="B";$("incB").checked=v!=="A";try{localStorage.setItem("lto2026.lic",v)}catch(e){}}
+(()=>{const v=localStorage.getItem("lto2026.lic");const r=v&&document.querySelector(`input[name=lic][value="${v}"]`);if(r)r.checked=true;syncLic()})();
+document.querySelectorAll("input[name=lic]").forEach(r=>r.onchange=syncLic);
+$("mockBtn").onclick=()=>{if(load(KEY,null)&&!confirm("Starting this will replace your unfinished session. Continue?"))return;start({AB:"mockAB",A:"mockA",B:"mockB"}[lic()])};
+document.querySelectorAll("#home [data-mode]").forEach(b=>b.onclick=()=>{
   if(load(KEY,null)&&!confirm("Starting this will replace your unfinished session. Continue?"))return;start(b.dataset.mode)});
 $("resumeBtn").onclick=()=>{S=load(KEY,null);if(S)show()};
 $("resetBtn").onclick=()=>{if(!confirm("Erase all your attempts, saved mistakes and any unfinished session?"))return;["lto2026.session","lto2026.history","lto2026.wrong"].forEach(k=>localStorage.removeItem(k));home()};
