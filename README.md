@@ -1,6 +1,6 @@
 # LTO Non-Pro Exam Reviewer 2026 — Code A & B (Philippines)
 
-379 multiple-choice questions (English), including 39 road-sign, signal and pavement-marking pictures, each with the reason behind the answer.
+404 multiple-choice questions (English), including 39 road-sign, signal and pavement-marking pictures, each with the reason behind the answer.
 
 - **Take 1 — Learn, in order:** every question, topic by topic, with the answer and the reason shown right after you pick.
 - **Take 2 — Random arrangement:** the same questions in random order, choices reshuffled, score and review at the end.
